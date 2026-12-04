@@ -1,34 +1,71 @@
 package com.creator.pai
 
-import android.app.Service
-import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleService
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.pose.PoseDetection
+import com.google.mlkit.vision.pose.PoseDetector
+import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
-class CameraOverlayService : Service() {
+class CameraOverlayService : LifecycleService() {
 
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
 
-    private val poses = listOf(
-        "Pose 1: V-Taper Front Stance",
-        "Pose 2: Over-The-Shoulder Look",
-        "Pose 3: Low-Angle Dynamic Lean",
-        "Pose 4: Casual Streetwear Portrait"
-    )
+    private lateinit var poses: List<String>
     private var currentPoseIndex = 0
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    private lateinit var cameraExecutor: ExecutorService
+    private lateinit var poseDetector: PoseDetector
 
     override fun onCreate() {
         super.onCreate()
+        
+        val prefs: SharedPreferences = getSharedPreferences("PAI_Prefs", MODE_PRIVATE)
+        val gender = prefs.getString("user_gender", "Male")
+
+        poses = if (gender == "Female") {
+            listOf(
+                "Pose 1: Curvy Silhouette Lean",
+                "Pose 2: Over-The-Shoulder Soft Gaze",
+                "Pose 3: High-Angle Wide Stance",
+                "Pose 4: Casual Aesthetic Portrait"
+            )
+        } else {
+            listOf(
+                "Pose 1: V-Taper Front Stance",
+                "Pose 2: Broad Shoulder Angle",
+                "Pose 3: Low-Angle Power Lean",
+                "Pose 4: Streetwear Pocket Pose"
+            )
+        }
+
+        cameraExecutor = Executors.newSingleThreadExecutor()
+
+        // Initialize ML Kit Pose Detector for live video streams
+        val options = PoseDetectorOptions.Builder()
+            .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
+            .build()
+        poseDetector = PoseDetection.getClient(options)
+
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
         val layoutParamsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -59,9 +96,7 @@ class CameraOverlayService : Service() {
 
         tvTitle?.text = poses[currentPoseIndex]
 
-        btnClose?.setOnClickListener {
-            stopSelf()
-        }
+        btnClose?.setOnClickListener { stopSelf() }
 
         btnNext?.setOnClickListener {
             currentPoseIndex = (currentPoseIndex + 1) % poses.size
@@ -74,10 +109,72 @@ class CameraOverlayService : Service() {
         }
 
         windowManager?.addView(overlayView, params)
+
+        val previewView = overlayView?.findViewById<PreviewView>(R.id.viewFinder)
+        if (previewView != null) {
+            startCamera(previewView)
+        }
+    }
+
+    private fun startCamera(previewView: PreviewView) {
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
+        cameraProviderFuture.addListener({
+            val cameraProvider = cameraProviderFuture.get()
+            
+            val preview = Preview.Builder().build().also {
+                it.setSurfaceProvider(previewView.surfaceProvider)
+            }
+
+            val imageAnalysis = ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
+                .also { analysis ->
+                    analysis.setAnalyzer(cameraExecutor) { imageProxy ->
+                        val mediaImage = imageProxy.image
+                        if (mediaImage != null) {
+                            val image = InputImage.fromMediaImage(
+                                mediaImage,
+                                imageProxy.imageInfo.rotationDegrees
+                            )
+                            
+                            poseDetector.process(image)
+                                .addOnSuccessListener { pose ->
+                                    // Landmarks detected successfully
+                                    val landmarks = pose.allPoseLandmarks
+                                    if (landmarks.isNotEmpty()) {
+                                        Log.d("PAI_AI", "Detected ${landmarks.size} body joints.")
+                                    }
+                                }
+                                .addOnFailureListener { e ->
+                                    Log.e("PAI_AI", "Pose detection failed", e)
+                                }
+                                .addOnCompleteListener {
+                                    imageProxy.close()
+                                }
+                        } else {
+                            imageProxy.close()
+                        }
+                    }
+                }
+
+            try {
+                cameraProvider.unbindAll()
+                cameraProvider.bindToLifecycle(
+                    this,
+                    CameraSelector.DEFAULT_FRONT_CAMERA,
+                    preview,
+                    imageAnalysis
+                )
+            } catch (exc: Exception) {
+                exc.printStackTrace()
+            }
+        }, ContextCompat.getMainExecutor(this))
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        cameraExecutor.shutdown()
+        poseDetector.close()
         if (overlayView != null) {
             windowManager?.removeView(overlayView)
             overlayView = null
