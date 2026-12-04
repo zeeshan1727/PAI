@@ -8,6 +8,7 @@
         android:label="PAI Creator Studio"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -16,6 +17,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".CameraOverlayService"
+            android:exported="false" />
+
     </application>
 
 </manifest>
