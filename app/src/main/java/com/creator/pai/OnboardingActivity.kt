@@ -15,7 +15,7 @@ class OnboardingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val prefs: SharedPreferences = getSharedPreferences("PAI_Prefs", MODE_PRIVATE)
-        if (prefs.contains("user_gender")) {
+        if (prefs.contains("creator_niche")) {
             startActivity(Intent(this, MainActivity::class.java))
             finish()
             return
@@ -27,7 +27,7 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         val title = TextView(this).apply {
-            text = "Select Pose Category"
+            text = "Select Creator Modeling Style"
             textSize = 22f
         }
 
@@ -36,24 +36,39 @@ class OnboardingActivity : AppCompatActivity() {
             setPadding(0, 32, 0, 32)
         }
 
-        val maleBtn = RadioButton(this).apply {
-            text = "Male (V-Taper & Athletic Focus)"
+        val editorialBtn = RadioButton(this).apply {
+            text = "High Fashion & Editorial"
             id = 1
         }
-        val femaleBtn = RadioButton(this).apply {
-            text = "Female (Contour & Dynamic Pose Focus)"
+        val streetwearBtn = RadioButton(this).apply {
+            text = "Streetwear & Oversized"
             id = 2
         }
+        val lifestyleBtn = RadioButton(this).apply {
+            text = "Lifestyle & Portrait"
+            id = 3
+        }
+        val fitnessBtn = RadioButton(this).apply {
+            text = "Athletic & Physique"
+            id = 4
+        }
 
-        radioGroup.addView(maleBtn)
-        radioGroup.addView(femaleBtn)
+        radioGroup.addView(editorialBtn)
+        radioGroup.addView(streetwearBtn)
+        radioGroup.addView(lifestyleBtn)
+        radioGroup.addView(fitnessBtn)
         radioGroup.check(1)
 
         val saveBtn = Button(this).apply {
-            text = "Continue to Studio"
+            text = "Launch Studio"
             setOnClickListener {
-                val selectedGender = if (radioGroup.checkedRadioButtonId == 2) "Female" else "Male"
-                prefs.edit().putString("user_gender", selectedGender).apply()
+                val selectedNiche = when (radioGroup.checkedRadioButtonId) {
+                    2 -> "Streetwear"
+                    3 -> "Lifestyle"
+                    4 -> "Fitness"
+                    else -> "Editorial"
+                }
+                prefs.edit().putString("creator_niche", selectedNiche).apply()
 
                 startActivity(Intent(this@OnboardingActivity, MainActivity::class.java))
                 finish()
