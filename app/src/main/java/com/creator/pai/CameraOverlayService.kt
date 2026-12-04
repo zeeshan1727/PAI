@@ -39,24 +39,36 @@ class CameraOverlayService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()
         
-        val prefs: SharedPreferences = getSharedPreferences("PAI_Prefs", MODE_PRIVATE)
-        val gender = prefs.getString("user_gender", "Male")
+        // Inside onCreate() in CameraOverlayService.kt:
+val prefs: SharedPreferences = getSharedPreferences("PAI_Prefs", MODE_PRIVATE)
+val niche = prefs.getString("creator_niche", "Editorial")
 
-        poses = if (gender == "Female") {
-            listOf(
-                "Pose 1: Curvy Silhouette Lean",
-                "Pose 2: Over-The-Shoulder Soft Gaze",
-                "Pose 3: High-Angle Wide Stance",
-                "Pose 4: Casual Aesthetic Portrait"
-            )
-        } else {
-            listOf(
-                "Pose 1: V-Taper Front Stance",
-                "Pose 2: Broad Shoulder Angle",
-                "Pose 3: Low-Angle Power Lean",
-                "Pose 4: Streetwear Pocket Pose"
-            )
-        }
+poses = when (niche) {
+    "Streetwear" -> listOf(
+        "Pose 1: Boxy Fit Pocket Lean",
+        "Pose 2: Wide-Leg Stance & Hand in Pocket",
+        "Pose 3: Low-Angle Cargo Stride",
+        "Pose 4: Over-The-Shoulder Street Gaze"
+    )
+    "Lifestyle" -> listOf(
+        "Pose 1: Casual Coffee Cup Hold",
+        "Pose 2: Natural Walking Motion",
+        "Pose 3: Soft Window Light Lean",
+        "Pose 4: Candid Laugh Profile"
+    )
+    "Fitness" -> listOf(
+        "Pose 1: V-Taper Front Lat Spread",
+        "Pose 2: Side Profile Cut Angle",
+        "Pose 3: Low-Angle Power Stance",
+        "Pose 4: Athletic Reach Extension"
+    )
+    else -> listOf( // Editorial
+        "Pose 1: Contrapposto Asymmetric Lean",
+        "Pose 2: Structured Chin Lift & Shadow",
+        "Pose 3: High-Fashion Block Stance",
+        "Pose 4: Dramatic Contour Profile"
+    )
+}
 
         cameraExecutor = Executors.newSingleThreadExecutor()
 
