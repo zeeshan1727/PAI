@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -85,6 +86,7 @@ class CameraOverlayService : Service() {
         val btnNext = overlayView?.findViewById<Button>(R.id.btnNextPose)
         val btnPrev = overlayView?.findViewById<Button>(R.id.btnPrevPose)
         val seekBarOpacity = overlayView?.findViewById<SeekBar>(R.id.seekBarOpacity)
+        val headerLayout = overlayView?.findViewById<View>(R.id.headerLayout)
 
         tvTitle?.text = poses[currentPoseIndex]
         poseCanvas?.poseIndex = currentPoseIndex
@@ -103,7 +105,7 @@ class CameraOverlayService : Service() {
             poseCanvas?.poseIndex = currentPoseIndex
         }
 
-        // Handle Opacity Slider Dragging (limits minimum alpha to 0.2 so controls stay visible)
+        // Opacity Slider Adjuster
         seekBarOpacity?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val alphaValue = maxOf(0.2f, progress / 100f)
@@ -112,6 +114,31 @@ class CameraOverlayService : Service() {
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
+
+        // Touch Drag Listener to move the overlay window around the screen
+        var initialX = 0
+        var initialY = 0
+        var initialTouchX = 0f
+        var initialTouchY = 0f
+
+        headerLayout?.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialX = params.x
+                    initialY = params.y
+                    initialTouchX = event.rawX
+                    initialTouchY = event.rawY
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    params.x = initialX + (event.rawX - initialTouchX).toInt()
+                    params.y = initialY + (event.rawY - initialTouchY).toInt()
+                    windowManager?.updateViewLayout(overlayView, params)
+                    true
+                }
+                else -> false
+            }
+        }
 
         windowManager?.addView(overlayView, params)
     }
