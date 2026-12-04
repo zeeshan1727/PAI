@@ -37,14 +37,15 @@
     <com.creator.pai.PoseOverlayView
         android:id="@+id/poseOverlayView"
         android:layout_width="match_parent"
-        android:layout_height="420dp"
+        android:layout_height="380dp"
         android:background="@android:color/transparent" />
 
     <!-- Bottom Pose Controls -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
 
         <Button
             android:id="@+id/btnPrevPose"
@@ -62,5 +63,15 @@
             android:layout_weight="1"
             android:text="Next Pose" />
     </LinearLayout>
+
+    <!-- Opacity Adjuster Bar -->
+    <SeekBar
+        android:id="@+id/seekBarOpacity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progress="80"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp" />
 
 </LinearLayout>
