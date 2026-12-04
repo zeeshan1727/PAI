@@ -33,7 +33,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
-    
+
+    // Required for LifecycleService in CameraOverlayService
+    implementation("androidx.lifecycle:lifecycle-service:2.7.0")
+
     // CameraX dependencies for live preview
     val cameraxVersion = "1.3.1"
     implementation("androidx.camera:camera-core:$cameraxVersion")
