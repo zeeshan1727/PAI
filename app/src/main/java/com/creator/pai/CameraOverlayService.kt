@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.SeekBar
 import android.widget.TextView
 
 class CameraOverlayService : Service() {
@@ -83,6 +84,7 @@ class CameraOverlayService : Service() {
         val btnClose = overlayView?.findViewById<Button>(R.id.btnCloseOverlay)
         val btnNext = overlayView?.findViewById<Button>(R.id.btnNextPose)
         val btnPrev = overlayView?.findViewById<Button>(R.id.btnPrevPose)
+        val seekBarOpacity = overlayView?.findViewById<SeekBar>(R.id.seekBarOpacity)
 
         tvTitle?.text = poses[currentPoseIndex]
         poseCanvas?.poseIndex = currentPoseIndex
@@ -100,6 +102,16 @@ class CameraOverlayService : Service() {
             tvTitle?.text = poses[currentPoseIndex]
             poseCanvas?.poseIndex = currentPoseIndex
         }
+
+        // Handle Opacity Slider Dragging (limits minimum alpha to 0.2 so controls stay visible)
+        seekBarOpacity?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val alphaValue = maxOf(0.2f, progress / 100f)
+                overlayView?.alpha = alphaValue
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
 
         windowManager?.addView(overlayView, params)
     }
