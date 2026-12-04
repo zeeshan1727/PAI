@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application
@@ -10,7 +11,7 @@
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
         
         <activity
-            android:name=".MainActivity"
+            android:name=".OnboardingActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -18,12 +19,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
         <service
             android:name=".CameraOverlayService"
             android:exported="false" />
-<uses-permission android:name="android.permission.CAMERA" />
-<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-        
+
     </application>
 
 </manifest>
