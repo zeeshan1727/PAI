@@ -1,24 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_width="320dp"
+    android:layout_height="480dp"
     android:orientation="vertical"
-    android:background="#AA000000"
-    android:padding="16dp">
+    android:background="#AA111111"
+    android:padding="12dp">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- Header bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="PAI Live Pose Guide Overlay"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-    <Button
-        android:id="@+id/btnCloseOverlay"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        <TextView
+            android:id="@+id/tvPoseTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Pose 1: V-Taper Front"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnCloseOverlay"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="X"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Pose Wireframe Guidance Area -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginTop="8dp"
-        android:text="Close Overlay" />
+        android:layout_marginBottom="8dp"
+        android:background="#33FFFFFF">
+
+        <View
+            android:id="@+id/viewPoseGuide"
+            android:layout_width="160dp"
+            android:layout_height="320dp"
+            android:layout_gravity="center"
+            android:background="#2200FFCC" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Align Subject Here"
+            android:textColor="#88FFFFFF"
+            android:textSize="12sp" />
+    </FrameLayout>
+
+    <!-- Pose Switch Controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnPrevPose"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Prev" />
+
+        <Button
+            android:id="@+id/btnNextPose"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Next Pose" />
+    </LinearLayout>
 
 </LinearLayout>
