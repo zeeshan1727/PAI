@@ -1,68 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="320dp"
-    android:layout_height="480dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
-    android:background="#DD111111"
     android:padding="12dp">
 
-    <!-- Header bar -->
+    <!-- Top Header Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="#80000000"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:padding="8dp">
 
         <TextView
             android:id="@+id/tvPoseTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Pose 1: V-Taper Front"
+            android:text="Pose 1"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnCloseOverlay"
-            android:layout_width="wrap_content"
+            android:layout_width="40dp"
             android:layout_height="36dp"
             android:text="X"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- Camera Preview & Pose Guide Frame -->
-    <FrameLayout
+    <!-- Transparent Pose Silhouette Canvas -->
+    <com.creator.pai.PoseOverlayView
+        android:id="@+id/poseOverlayView"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp">
+        android:layout_height="420dp"
+        android:background="@android:color/transparent" />
 
-        <!-- Live Camera Stream -->
-        <androidx.camera.view.PreviewView
-            android:id="@+id/viewFinder"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <!-- Overlay Pose Wireframe Guide -->
-        <View
-            android:id="@+id/viewPoseGuide"
-            android:layout_width="140dp"
-            android:layout_height="280dp"
-            android:layout_gravity="center"
-            android:background="#3300FFCC" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="Align Subject Here"
-            android:textColor="#CCFFFFFF"
-            android:textSize="12sp" />
-    </FrameLayout>
-
-    <!-- Pose Switch Controls -->
+    <!-- Bottom Pose Controls -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -72,6 +50,7 @@
             android:id="@+id/btnPrevPose"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:text="Prev" />
 
@@ -79,8 +58,8 @@
             android:id="@+id/btnNextPose"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
             android:text="Next Pose" />
     </LinearLayout>
 
