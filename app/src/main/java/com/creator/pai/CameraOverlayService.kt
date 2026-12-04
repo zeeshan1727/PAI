@@ -105,7 +105,6 @@ class CameraOverlayService : Service() {
             poseCanvas?.poseIndex = currentPoseIndex
         }
 
-        // Opacity Slider Adjuster
         seekBarOpacity?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val alphaValue = maxOf(0.2f, progress / 100f)
@@ -115,7 +114,6 @@ class CameraOverlayService : Service() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // Touch Drag Listener to move the overlay window around the screen
         var initialX = 0
         var initialY = 0
         var initialTouchX = 0f
